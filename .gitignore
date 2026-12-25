@@ -1,0 +1,24 @@
+# 环境变量与.env
+.env.*
+.env
+!.env.example
+
+# Docker 本地数据与日志挂载目录
+docker/**/data/
+docker/**/logs/
+
+# 后端（Java / Maven / Spring Boot）
+target/
+*.log
+
+# 前端（Node / Vite）
+node_modules/
+dist/
+.vite/
+
+# IDE 与系统文件
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlashPass — 产品交互原型（用户端 & 管理后台）</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --app-primary: #ff5a36;
+      --app-primary-soft: #fff1ed;
+      --admin-primary: #2563eb;
+      --admin-primary-soft: #eff6ff;
+      --admin-sidebar: #0f172a;
+      --ok: #16a34a;
+      --ok-soft: #f0fdf4;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 12px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ===== Prototype Top Bar ===== */
+    .proto-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 20px;
+      background: #0f172a;
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+      flex-wrap: wrap;
+    }
+    .proto-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .proto-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 90, 54, 0.2);
+      color: #ff9a85;
+      border: 1px solid rgba(255, 90, 54, 0.4);
+    }
+    .proto-switch {
+      display: flex;
+      background: #1e293b;
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+    }
+    .proto-switch button {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 6px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .proto-switch button.active {
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .proto-note-btn {
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .proto-note-btn:hover { background: #334155; }
+
+    /* ===== Layout Wrappers ===== */
+    .mode-view { display: none; }
+    .mode-view.active { display: block; }
+
+    /* ===== APP (Mobile H5) Shell ===== */
+    .app-stage {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 28px;
+      padding: 24px 16px 40px;
+      flex-wrap: wrap;
+    }
+    .app-quicknav {
+      width: 220px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .app-quicknav h4 {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+    }
+    .app-quicknav button {
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text);
+      cursor: pointer;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .app-quicknav button:hover { background: #f8fafc; }
+    .app-quicknav button.active {
+      background: var(--app-primary-soft);
+      color: var(--app-primary);
+      font-weight: 600;
+    }
+    .app-quicknav .hint-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .phone-frame {
+      width: 390px;
+      height: 760px;
+      background: #f8fafc;
+      border-radius: 36px;
+      border: 10px solid #0f172a;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+    .phone-status {
+      height: 30px;
+      background: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 18px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #0f172a;
+      flex-shrink: 0;
+    }
+    .phone-header {
+      height: 46px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      font-size: 15px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .phone-header .back-btn {
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      color: var(--text);
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+    .phone-header .back-btn:hover { background: #f1f5f9; }
+    .phone-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+    }
+    .phone-tabbar {
+      height: 58px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      flex-shrink: 0;
+    }
+    .phone-tabbar button {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .phone-tabbar button .ico { font-size: 17px; }
+    .phone-tabbar button.active { color: var(--app-primary); font-weight: 700; }
+
+    .app-page { display: none; }
+    .app-page.active { display: block; }
+
+    /* Mobile UI atoms */
+    .m-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .m-banner {
+      background: linear-gradient(135deg, #ff5a36, #ff8f5c);
+      color: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .m-banner h3 { font-size: 17px; margin-bottom: 4px; }
+    .m-banner p { font-size: 12px; opacity: 0.92; margin-bottom: 10px; }
+    .m-banner .pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .m-search {
+      display: flex;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      align-items: center;
+      font-size: 13px;
+    }
+    .m-search input {
+      border: none;
+      outline: none;
+      flex: 1;
+      font-size: 13px;
+    }
+    .m-sec-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 12px 0 8px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .m-sec-title span.sub { font-size: 11px; font-weight: 500; color: var(--muted); }
+    .shop-item {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      cursor: pointer;
+    }
+    .shop-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #fde68a, #fca5a5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .shop-info { flex: 1; min-width: 0; }
+    .shop-info h4 { font-size: 14px; margin-bottom: 3px; }
+    .shop-info p { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .shop-dist { font-size: 11px; color: var(--app-primary); font-weight: 700; white-space: nowrap; }
+
+    .voucher-card {
+      border: 1px solid #ffd5c9;
+      background: linear-gradient(90deg, #fff7f4 0%, #ffffff 42%);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .v-price {
+      min-width: 72px;
+      text-align: center;
+      border-right: 1px dashed #fed7aa;
+      padding-right: 10px;
+      color: var(--app-primary);
+    }
+    .v-price strong { font-size: 22px; display: block; line-height: 1.1; }
+    .v-price span { font-size: 11px; color: var(--muted); }
+    .v-meta { flex: 1; }
+    .v-meta h4 { font-size: 13px; margin-bottom: 4px; }
+    .v-meta p { font-size: 11px; color: var(--muted); }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-app { background: var(--app-primary); color: #fff; }
+    .btn-app-outline { background: var(--app-primary-soft); color: var(--app-primary); border: 1px solid #ffc9bc; }
+    .btn-admin { background: var(--admin-primary); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-block { width: 100%; padding: 11px 14px; font-size: 14px; }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .tag-ok { background: var(--ok-soft); color: var(--ok); }
+    .tag-warn { background: var(--warn-soft); color: var(--warn); }
+    .tag-danger { background: var(--danger-soft); color: var(--danger); }
+    .tag-info { background: var(--admin-primary-soft); color: var(--admin-primary); }
+    .tag-app { background: var(--app-primary-soft); color: var(--app-primary); }
+    .tag-gray { background: #f1f5f9; color: #475569; }
+
+    .stock-bar {
+      height: 8px;
+      background: #fee2e2;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 4px;
+    }
+    .stock-bar > div {
+      height: 100%;
+      background: linear-gradient(90deg, #ff5a36, #fb923c);
+      transition: width 0.3s;
+    }
+
+    .seg-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+    }
+    .seg-tabs button {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .seg-tabs button.active {
+      background: var(--app-primary);
+      border-color: var(--app-primary);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .cal-day {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .cal-day.signed {
+      background: var(--app-primary);
+      color: #fff;
+    }
+    .cal-day.today {
+      outline: 2px solid var(--app-primary);
+      color: var(--app-primary);
+      background: var(--app-primary-soft);
+    }
+    .cal-day.today.signed {
+      color: #fff;
+      background: var(--app-primary);
+    }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: #334155; }
+    .form-input, .form-select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      background: #fff;
+    }
+    .inline-row { display: flex; gap: 8px; align-items: center; }
+
+    /* ===== ADMIN Shell ===== */
+    .admin-shell {
+      display: flex;
+      min-height: calc(100vh - 52px);
+    }
+    .admin-sidebar {
+      width: 232px;
+      background: var(--admin-sidebar);
+      color: #cbd5e1;
+      padding: 18px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .admin-sidebar .side-title {
+      font-size: 12px;
+      color: #64748b;
+      padding: 8px 10px 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .admin-sidebar button {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 10px 12px;
+      border-radius: 9px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s;
+    }
+    .admin-sidebar button:hover { background: #1e293b; color: #fff; }
+    .admin-sidebar button.active { background: var(--admin-primary); color: #fff; font-weight: 600; }
+    .admin-sidebar .env-card {
+      margin-top: auto;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+    }
+    .admin-main {
+      flex: 1;
+      padding: 22px 24px 40px;
+      overflow-x: auto;
+    }
+    .admin-page { display: none; }
+    .admin-page.active { display: block; }
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .admin-header h2 { font-size: 20px; }
+    .admin-header p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-card .k-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .kpi-card .k-val { font-size: 26px; font-weight: 800; line-height: 1.15; }
+    .kpi-card .k-sub { font-size: 12px; color: var(--ok); margin-top: 6px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .panel-head h3 { font-size: 15px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th { background: #f8fafc; color: #475569; font-weight: 600; font-size: 12px; }
+    tr:last-child td { border-bottom: none; }
+
+    .topo-grid {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: 14px;
+      background: #f8fafc;
+      border-radius: 10px;
+      border: 1px dashed #cbd5e1;
+    }
+    .node-box {
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 14px;
+      min-width: 120px;
+      text-align: center;
+      font-size: 12px;
+    }
+    .node-box.master { border-color: var(--admin-primary); background: #eff6ff; }
+    .node-box.replica { border-color: #16a34a; background: #f0fdf4; }
+    .node-box.sentinel { border-color: #d97706; background: #fffbeb; }
+    .node-box strong { display: block; font-size: 13px; margin-bottom: 2px; }
+
+    .lab-log {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      max-height: 200px;
+      overflow-y: auto;
+      line-height: 1.65;
+    }
+
+    .strategy-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .strategy-card {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+      background: #fff;
+    }
+    .strategy-card.active {
+      border-color: var(--admin-primary);
+      background: var(--admin-primary-soft);
+    }
+    .strategy-card h4 { font-size: 13px; margin-bottom: 4px; }
+    .strategy-card p { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+    /* Modal & Toast */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 16px;
+    }
+    .modal-mask.show { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 520px;
+      padding: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-head h3 { font-size: 16px; }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s;
+      z-index: 300;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .strategy-cards { grid-template-columns: 1fr; }
+      .admin-shell { flex-direction: column; }
+      .admin-sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; }
+      .admin-sidebar .side-title, .admin-sidebar .env-card { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部原型切换栏 -->
+  <header class="proto-bar">
+    <div class="proto-brand">
+      <span>⚡ FlashPass</span>
+      <span class="proto-badge">纯产品交互原型 · 无后端契约</span>
+    </div>
+    <div class="proto-switch">
+      <button id="switch-app" class="active" onclick="switchMode('app')">用户端 (/app)</button>
+      <button id="switch-admin" onclick="switchMode('admin')">管理后台 (/admin)</button>
+    </div>
+    <button class="proto-note-btn" onclick="openModal('modal-proto-note')">原型说明</button>
+  </header>
+
+  <!-- ==================== 用户端 (/app) ==================== -->
+  <section id="mode-app" class="mode-view active">
+    <div class="app-stage">
+      <!-- 左侧快捷跳转面板（便于评审原型状态） -->
+      <aside class="app-quicknav">
+        <h4>用户端页面导航</h4>
+        <button data-app-nav="login" onclick="goApp('login')">登录与会话页 <span>→</span></button>
+        <button data-app-nav="home" class="active" onclick="goApp('home')">首页（门店与榜单）<span>→</span></button>
+        <button data-app-nav="shop" onclick="goApp('shop')">门店详情页 <span>→</span></button>
+        <button data-app-nav="seckill" onclick="goApp('seckill')">活动与秒杀详情 <span>→</span></button>
+        <button data-app-nav="orders" onclick="goApp('orders')">我的订单页 <span>→</span></button>
+        <button data-app-nav="profile" onclick="goApp('profile')">个人与签到中心 <span>→</span></button>
+        <div class="hint-box">
+          <strong>可交互体验：</strong><br />
+          • 登录页支持模拟验证码与“被踢下线”状态<br />
+          • 秒杀页支持库存递减、限购拦截、限流提示<br />
+          • 订单页支持倒计时、模拟支付、取消回补<br />
+          • 签到页支持点击当天签到累加连续天数
+        </div>
+      </aside>
+
+      <!-- 手机预览框 -->
+      <div class="phone-frame">
+        <div class="phone-status">
+          <span>09:41</span>
+          <span>5G · 100%</span>
+        </div>
+        <div class="phone-header">
+          <button class="back-btn" id="app-back-btn" onclick="goApp('home')" style="visibility:hidden">‹ 返回</button>
+          <span id="app-title">FlashPass · 附近好券</span>
+          <span style="width:42px; text-align:right; font-size:12px; color:#64748b;" id="app-city">上海</span>
+        </div>
+
+        <div class="phone-body">
+          <!-- 登录页 -->
+          <div class="app-page" id="app-login">
+            <div style="text-align:center; padding:26px 0 18px;">
+              <div style="font-size:40px; margin-bottom:6px;">⚡</div>
+              <h2 style="font-size:20px;">欢迎来到 FlashPass</h2>
+              <p style="font-size:12px; color:#64748b; margin-top:4px;">限时好券 · 周边门店 · 秒杀抢购</p>
+            </div>
+            <div id="kicked-banner" class="m-card" style="display:none; background:#fef2f2; border-color:#fecaca; color:#b91c1c; font-size:12px;">
+              您的账号已在另一设备登录或被管理员强制下线，请重新登录。
+            </div>
+            <div class="m-card">
+              <div class="form-group">
+                <label>手机号</label>
+                <input class="form-input" id="login-phone" value="13800138000" placeholder="请输入手机号" />
+              </div>
+              <div class="form-group">
+                <label>短信验证码</label>
+                <div class="inline-row">
+                  <input class="form-input" id="login-code" placeholder="6位验证码" value="123456" />
+                  <button class="btn btn-app-outline btn-sm" id="send-code-btn" style="white-space:nowrap;" onclick="sendVerifyCode()">获取验证码</button>
+                </div>
+              </div>
+              <button class="btn btn-app btn-block" onclick="doMockLogin()">登录 / 注册</button>
+              <button class="btn btn-outline btn-block" style="margin-top:8px;" onclick="simulateKicked()">演示：模拟“被强制下线”提示</button>
+            </div>
+          </div>
+
+          <!-- 首页 -->
+          <div class="app-page active" id="app-home">
+            <div class="m-search">
+              <span>🔍</span>
+              <input placeholder="搜索门店、餐饮、咖啡优惠券..." />
+              <span class="tag tag-app">定位中</span>
+            </div>
+
+            <div class="m-banner" onclick="goApp('seckill')" style="cursor:pointer;">
+              <span class="pill">🔥 整点秒杀 · 进行中</span>
+              <h3 style="margin-top:8px;">星选咖啡 100元代金券</h3>
+              <p>限时特惠 ¥19.9 · 每人限抢 1 张 · 剩余 <strong id="home-stock">18</strong> 张</p>
+              <button class="btn" style="background:#fff; color:#ff5a36; padding:6px 14px; font-size:12px;">立即去抢 ›</button>
+            </div>
+
+            <div class="m-sec-title">
+              <span>🔥 热门活动榜 Top 3</span>
+              <span class="sub">按实时热度排序</span>
+            </div>
+            <div class="m-card" style="padding:8px 12px;">
+              <div style="display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid #f1f5f9; font-size:13px; cursor:pointer;" onclick="goApp('seckill')">
+                <span><strong style="color:#ef4444;">1.</strong> 星选咖啡 100元代金券</span>
+                <span class="tag tag-app">热度 9.8k</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid #f1f5f9; font-size:13px; cursor:pointer;" onclick="goApp('shop')">
+                <span><strong style="color:#f97316;">2.</strong> 云味小馆 双人套餐立减50</span>
+                <span class="tag tag-warn">热度 6.4k</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; padding:7px 0; font-size:13px; cursor:pointer;" onclick="goApp('shop')">
+                <span><strong style="color:#eab308;">3.</strong> 乐动健身 周卡体验券</span>
+                <span class="tag tag-gray">热度 4.1k</span>
+              </div>
+            </div>
+
+            <div class="m-sec-title">
+              <span>📍 附近门店</span>
+              <span class="sub">按距离由近及远</span>
+            </div>
+            <div class="m-card shop-item" onclick="goApp('shop')">
+              <div class="shop-avatar">☕</div>
+              <div class="shop-info">
+                <h4>星选咖啡（静安寺店）</h4>
+                <p>营业 08:00-22:00 · 南京西路 1688 号</p>
+                <div style="margin-top:4px;"><span class="tag tag-app">秒杀券</span> <span class="tag tag-ok">营业中</span></div>
+              </div>
+              <div class="shop-dist">320m</div>
+            </div>
+            <div class="m-card shop-item" onclick="goApp('shop')">
+              <div class="shop-avatar" style="background:linear-gradient(135deg,#bae6fd,#93c5fd);">🍜</div>
+              <div class="shop-info">
+                <h4>云味小馆（人民广场店）</h4>
+                <p>营业 10:30-21:30 · 西藏中路 268 号</p>
+                <div style="margin-top:4px;"><span class="tag tag-warn">满减券</span></div>
+              </div>
+              <div class="shop-dist">890m</div>
+            </div>
+            <div class="m-card shop-item" onclick="goApp('shop')">
+              <div class="shop-avatar" style="background:linear-gradient(135deg,#bbf7d0,#86efac);">🏃</div>
+              <div class="shop-info">
+                <h4>乐动健身（徐家汇馆）</h4>
+                <p>营业 07:00-23:00 · 漕溪北路 88 号</p>
+                <div style="margin-top:4px;"><span class="tag tag-info">新客券</span></div>
+              </div>
+              <div class="shop-dist">1.4km</div>
+            </div>
+          </div>
+
+          <!-- 门店详情 -->
+          <div class="app-page" id="app-shop">
+            <div class="m-card">
+              <div style="display:flex; gap:12px; align-items:center;">
+                <div class="shop-avatar" style="width:60px; height:60px; font-size:28px;">☕</div>
+                <div>
+                  <h3>星选咖啡（静安寺店）</h3>
+                  <p style="font-size:12px; color:#64748b; margin:3px 0;">⭐ 4.8 · 人均 ¥42 · 距您 320m</p>
+                  <span class="tag tag-ok">营业中 08:00-22:00</span>
+                </div>
+              </div>
+              <div style="margin-top:10px; padding-top:10px; border-top:1px solid #f1f5f9; font-size:12px; color:#475569;">
+                📍 上海市静安区南京西路 1688 号 1 层 102 室
+              </div>
+            </div>
+
+            <div class="m-sec-title"><span>店铺优惠券</span><span class="sub">2 张可用</span></div>
+            <div class="voucher-card" onclick="goApp('seckill')">
+              <div class="v-price"><strong>¥19.9</strong><span>原价 ¥100</span></div>
+              <div class="v-meta">
+                <h4>【秒杀】100元全场代金券</h4>
+                <p>每人限购 1 张 · 今日 10:00 开抢</p>
+              </div>
+              <button class="btn btn-app btn-sm">去抢购</button>
+            </div>
+            <div class="voucher-card" onclick="toast('已领取普通满减券（演示）')">
+              <div class="v-price"><strong>¥15</strong><span>满 50 可用</span></div>
+              <div class="v-meta">
+                <h4>工作日咖啡通用券</h4>
+                <p>领取后 7 天内有效</p>
+              </div>
+              <button class="btn btn-app-outline btn-sm">领取</button>
+            </div>
+          </div>
+
+          <!-- 秒杀详情 -->
+          <div class="app-page" id="app-seckill">
+            <div class="m-banner" style="background:linear-gradient(135deg,#dc2626,#ff5a36);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="pill">⚡ 限时秒杀</span>
+                <span style="font-size:12px; font-weight:700;">距结束 <span id="seckill-cd">00:14:52</span></span>
+              </div>
+              <h3 style="margin-top:10px;">星选咖啡 100元代金券</h3>
+              <p style="margin-bottom:0;">活动浏览人数：<strong id="uv-count">1,284</strong> 人（独立访客）</p>
+            </div>
+
+            <div class="m-card">
+              <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                <div>
+                  <span style="color:#ff5a36; font-size:28px; font-weight:800;">¥19.9</span>
+                  <span style="color:#94a3b8; font-size:12px; text-decoration:line-through; margin-left:6px;">¥100</span>
+                </div>
+                <span class="tag tag-app">一人限购 1 张</span>
+              </div>
+              <div class="stock-bar"><div id="stock-progress" style="width:18%;"></div></div>
+              <div style="display:flex; justify-content:space-between; font-size:12px; color:#64748b;">
+                <span>剩余库存：<strong id="seckill-stock" style="color:#ff5a36;">18</strong> / 100</span>
+                <span id="seckill-state-label">状态：抢购进行中</span>
+              </div>
+            </div>
+
+            <div class="m-card" style="font-size:12px; color:#475569; line-height:1.7;">
+              <strong style="color:#0f172a;">活动规则</strong><br />
+              1. 本券仅限指定门店核销，不可叠加使用。<br />
+              2. 抢购成功后请于 <strong>15 分钟内</strong> 完成支付，超时自动取消并释放名额。<br />
+              3. 同一账号活动期间限购 1 张，系统将自动识别重复与高频请求。
+            </div>
+
+            <div class="m-card">
+              <div style="font-size:11px; color:#64748b; margin-bottom:8px;">交互状态模拟（方便评审不同页面反馈）：</div>
+              <div class="seg-tabs" style="margin-bottom:0;">
+                <button class="active" onclick="setSeckillMode('normal', this)">可抢购</button>
+                <button onclick="setSeckillMode('limit', this)">模拟限流繁忙</button>
+                <button onclick="setSeckillMode('soldout', this)">已抢完</button>
+              </div>
+            </div>
+
+            <button class="btn btn-app btn-block" id="btn-seckill" onclick="doSeckill()" style="margin-top:4px;">立即抢购 ¥19.9</button>
+            <button class="btn btn-outline btn-block" style="margin-top:8px;" onclick="resetSeckillDemo()">重置本页演示状态</button>
+          </div>
+
+          <!-- 我的订单 -->
+          <div class="app-page" id="app-orders">
+            <div class="seg-tabs">
+              <button class="active" onclick="filterOrders('ALL', this)">全部</button>
+              <button onclick="filterOrders('UNPAID', this)">待支付</button>
+              <button onclick="filterOrders('PAID', this)">已支付</button>
+              <button onclick="filterOrders('CANCELLED', this)">已取消</button>
+              <button onclick="filterOrders('TIMEOUT', this)">已超时</button>
+            </div>
+            <div id="order-list"></div>
+          </div>
+
+          <!-- 个人与签到 -->
+          <div class="app-page" id="app-profile">
+            <div class="m-card" style="display:flex; justify-content:space-between; align-items:center;">
+              <div style="display:flex; gap:10px; align-items:center;">
+                <div style="width:46px; height:46px; border-radius:50%; background:#ffedd5; display:flex; align-items:center; justify-content:center; font-size:22px;">😊</div>
+                <div>
+                  <h4>林小满</h4>
+                  <p style="font-size:12px; color:#64748b;">138****8000 · 普通会员</p>
+                </div>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="goApp('login')">退出登录</button>
+            </div>
+
+            <div class="m-card">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <h4 style="font-size:14px;">📅 每日签到</h4>
+                  <p style="font-size:12px; color:#64748b;">本月已连续签到 <strong style="color:#ff5a36;" id="streak-days">4</strong> 天</p>
+                </div>
+                <button class="btn btn-app btn-sm" id="sign-btn" onclick="doSignIn()">今日签到</button>
+              </div>
+              <div class="cal-grid" id="cal-grid"></div>
+            </div>
+
+            <div class="m-card">
+              <h4 style="font-size:14px; margin-bottom:8px;">我的卡券包</h4>
+              <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #f1f5f9; font-size:13px;">
+                <span>工作日咖啡满减券（¥15）</span>
+                <span class="tag tag-ok">可使用</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; padding:8px 0; font-size:13px;">
+                <span>云味小馆 双人立减券</span>
+                <span class="tag tag-gray">已核销</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <nav class="phone-tabbar" id="app-tabbar">
+          <button class="active" data-tab="home" onclick="goApp('home')"><span class="ico">🏠</span><span>首页</span></button>
+          <button data-tab="seckill" onclick="goApp('seckill')"><span class="ico">⚡</span><span>秒杀</span></button>
+          <button data-tab="orders" onclick="goApp('orders')"><span class="ico">🧾</span><span>订单</span></button>
+          <button data-tab="profile" onclick="goApp('profile')"><span class="ico">👤</span><span>我的</span></button>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 管理后台 (/admin) ==================== -->
+  <section id="mode-admin" class="mode-view">
+    <div class="admin-shell">
+      <aside class="admin-sidebar">
+        <div class="side-title">业务运营</div>
+        <button class="active" data-admin-nav="dashboard" onclick="goAdmin('dashboard')">📊 监控大盘</button>
+        <button data-admin-nav="campaigns" onclick="goAdmin('campaigns')">🎟️ 活动与券管理</button>
+        <button data-admin-nav="orders" onclick="goAdmin('orders')">🧾 订单与异常消息</button>
+        <div class="side-title">Redis 运维与治理</div>
+        <button data-admin-nav="ops" onclick="goAdmin('ops')">🛠️ 节点与诊断</button>
+        <button data-admin-nav="lab" onclick="goAdmin('lab')">🧪 故障演练台 <span class="tag tag-warn" style="font-size:10px;">dev</span></button>
+
+        <div class="env-card">
+          <div style="color:#94a3b8; margin-bottom:4px;">当前预览环境</div>
+          <select class="form-select" id="env-select" style="padding:5px 8px; font-size:12px; background:#0f172a; color:#fff; border-color:#334155;" onchange="switchEnv(this.value)">
+            <option value="dev">dev（单机 Redis）</option>
+            <option value="test">test（哨兵 1主2从3哨兵）</option>
+            <option value="prod">prod（集群 3主3从）</option>
+          </select>
+        </div>
+      </aside>
+
+      <main class="admin-main">
+        <!-- 大盘 -->
+        <div class="admin-page active" id="admin-dashboard">
+          <div class="admin-header">
+            <div>
+              <h2>运营与缓存监控大盘</h2>
+              <p>实时关注秒杀业务转化、系统吞吐与缓存健康度</p>
+            </div>
+            <span class="tag tag-ok" id="dash-env-badge">当前环境：dev（演练模式已启用）</span>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="k-label">今日订单总量</div>
+              <div class="k-val">1,428</div>
+              <div class="k-sub">↑ 18.4% 较昨日</div>
+            </div>
+            <div class="kpi-card">
+              <div class="k-label">秒杀成功率</div>
+              <div class="k-val">99.6%</div>
+              <div class="k-sub">零超卖 · 零重复单</div>
+            </div>
+            <div class="kpi-card">
+              <div class="k-label">今日独立访客 (UV)</div>
+              <div class="k-val">12,940</div>
+              <div class="k-sub">↑ 24.1% 活跃度</div>
+            </div>
+            <div class="kpi-card">
+              <div class="k-label">缓存综合命中率</div>
+              <div class="k-val" style="color:#2563eb;">98.4%</div>
+              <div class="k-sub">DB 回源率 1.6%</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <div class="panel-head">
+                <h3>并发请求流量 vs 数据库回源趋势（示意）</h3>
+                <span class="tag tag-info">最近 1 小时</span>
+              </div>
+              <svg viewBox="0 0 560 190" style="width:100%; height:auto;">
+                <line x1="36" y1="20" x2="36" y2="160" stroke="#e2e8f0" />
+                <line x1="36" y1="160" x2="540" y2="160" stroke="#e2e8f0" />
+                <line x1="36" y1="90" x2="540" y2="90" stroke="#f1f5f9" stroke-dasharray="4 4" />
+                <polyline fill="none" stroke="#2563eb" stroke-width="3" points="36,130 110,118 180,84 250,38 320,62 390,46 465,78 540,70" />
+                <polyline fill="none" stroke="#ff5a36" stroke-width="2.5" stroke-dasharray="5 3" points="36,154 110,152 180,148 250,140 320,146 390,144 465,150 540,149" />
+                <text x="44" y="34" font-size="11" fill="#2563eb">● 总请求 QPS</text>
+                <text x="145" y="34" font-size="11" fill="#ff5a36">● DB 回源 QPS</text>
+                <text x="36" y="178" font-size="10" fill="#94a3b8">16:00</text>
+                <text x="240" y="178" font-size="10" fill="#94a3b8">16:30（秒杀峰值）</text>
+                <text x="505" y="178" font-size="10" fill="#94a3b8">17:00</text>
+              </svg>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <h3>读请求缓存来源分布</h3>
+                <span class="tag tag-gray">多级缓存视角</span>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:14px; padding-top:8px;">
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:5px;">
+                    <span>一级本地缓存（热点加速）</span><strong>61.2%</strong>
+                  </div>
+                  <div class="stock-bar" style="background:#e2e8f0; height:10px;"><div style="width:61.2%; background:#2563eb;"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:5px;">
+                    <span>二级分布式缓存</span><strong>37.2%</strong>
+                  </div>
+                  <div class="stock-bar" style="background:#e2e8f0; height:10px;"><div style="width:37.2%; background:#16a34a;"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:5px;">
+                    <span>数据库回源</span><strong>1.6%</strong>
+                  </div>
+                  <div class="stock-bar" style="background:#e2e8f0; height:10px;"><div style="width:1.6%; background:#ff5a36;"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 活动与券管理 -->
+        <div class="admin-page" id="admin-campaigns">
+          <div class="admin-header">
+            <div>
+              <h2>活动与优惠券管理</h2>
+              <p>管理普通券与限时秒杀券的发布、上下架及库存预热</p>
+            </div>
+            <button class="btn btn-admin" onclick="openModal('modal-new-campaign')">+ 新建优惠券活动</button>
+          </div>
+          <div class="panel">
+            <table>
+              <thead>
+                <tr>
+                  <th>活动名称</th>
+                  <th>类型</th>
+                  <th>售价 / 面额</th>
+                  <th>剩余 / 总库存</th>
+                  <th>预热状态</th>
+                  <th>状态</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="campaign-tbody">
+                <tr>
+                  <td>星选咖啡 100元代金券</td>
+                  <td><span class="tag tag-app">秒杀券</span></td>
+                  <td>¥19.9 / ¥100</td>
+                  <td><strong id="adm-stock-1">18</strong> / 100</td>
+                  <td><span class="tag tag-ok">已预热</span></td>
+                  <td><span class="tag tag-ok">进行中</span></td>
+                  <td>
+                    <button class="btn btn-outline btn-sm" onclick="toast('已执行批量库存预热（演示）')">重新预热</button>
+                    <button class="btn btn-outline btn-sm" onclick="toast('活动已下架并通知缓存刷新（演示）')">下架</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td>云味小馆 双人套餐立减50</td>
+                  <td><span class="tag tag-info">普通券</span></td>
+                  <td>免费领 / 满150减50</td>
+                  <td>420 / 500</td>
+                  <td><span class="tag tag-gray">按需加载</span></td>
+                  <td><span class="tag tag-ok">上架中</span></td>
+                  <td>
+                    <button class="btn btn-outline btn-sm" onclick="toast('已编辑活动（演示）')">编辑</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td>乐动健身 周卡体验券</td>
+                  <td><span class="tag tag-app">秒杀券</span></td>
+                  <td>¥9.9 / ¥199</td>
+                  <td>200 / 200</td>
+                  <td><span class="tag tag-warn">待预热</span></td>
+                  <td><span class="tag tag-warn">未开始</span></td>
+                  <td>
+                    <button class="btn btn-admin btn-sm" onclick="toast('预热完成，等待开抢（演示）')">一键预热</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 订单与异常消息 -->
+        <div class="admin-page" id="admin-orders">
+          <div class="admin-header">
+            <div>
+              <h2>订单监控、异常消息与对账</h2>
+              <p>追踪异步下单消费状态、处理待重试消息并核对库存一致性</p>
+            </div>
+            <button class="btn btn-admin" onclick="toast('对账完成：库存与订单完全一致（演示）')">立即执行对账</button>
+          </div>
+          <div class="kpi-grid" style="grid-template-columns:repeat(3, 1fr);">
+            <div class="kpi-card">
+              <div class="k-label">库存对账结果</div>
+              <div class="k-val" style="color:#16a34a; font-size:20px;">✅ 一致</div>
+              <div class="k-sub">活动总数 3 · 差异数 0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="k-label">待重试异步消息</div>
+              <div class="k-val" id="pending-count" style="color:#d97706;">2</div>
+              <div class="k-sub" style="color:#64748b;">超过阈值将触发告警</div>
+            </div>
+            <div class="kpi-card">
+              <div class="k-label">今日超时关单回补</div>
+              <div class="k-val">14</div>
+              <div class="k-sub">回补成功率 100%</div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>待确认 / 异常重试消息列表（模拟故障恢复）</h3></div>
+            <table>
+              <thead>
+                <tr><th>消息序号</th><th>关联活动</th><th>用户</th><th>失败原因</th><th>重试次数</th><th>操作</th></tr>
+              </thead>
+              <tbody id="pending-tbody">
+                <tr>
+                  <td>MSG-90812</td><td>星选咖啡 100元代金券</td><td>139****2210</td><td>数据库短暂超时</td><td>1</td>
+                  <td><button class="btn btn-admin btn-sm" onclick="retryMsg(this)">手动重投</button></td>
+                </tr>
+                <tr>
+                  <td>MSG-90819</td><td>星选咖啡 100元代金券</td><td>137****6608</td><td>消费者重启中断</td><td>2</td>
+                  <td><button class="btn btn-admin btn-sm" onclick="retryMsg(this)">手动重投</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 节点与诊断 -->
+        <div class="admin-page" id="admin-ops">
+          <div class="admin-header">
+            <div>
+              <h2>Redis 节点拓扑与安全诊断</h2>
+              <p>查看多环境部署拓扑、安全分页检索 Key、排查大 Key 与慢查询</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>当前部署拓扑：<span id="topo-title">dev 单机模式</span></h3>
+              <span class="tag tag-info">可切换左下角环境下拉框对比</span>
+            </div>
+            <div class="topo-grid" id="topo-box"></div>
+          </div>
+          <div class="grid-2">
+            <div class="panel">
+              <div class="panel-head">
+                <h3>安全 Key 浏览器（游标分页）</h3>
+                <span class="tag tag-ok">禁高危全量扫描</span>
+              </div>
+              <div class="inline-row" style="margin-bottom:10px;">
+                <input class="form-input" placeholder="输入业务前缀筛选..." value="seckill" />
+                <button class="btn btn-admin btn-sm" onclick="toast('已按游标返回下一页结果（演示）')">检索</button>
+              </div>
+              <table>
+                <thead><tr><th>条目</th><th>类型</th><th>剩余有效期</th><th>预估大小</th></tr></thead>
+                <tbody>
+                  <tr><td>业务库存条目 #1</td><td>数值/文本</td><td>23h 41m</td><td>32 B</td></tr>
+                  <tr><td>活动详情缓存 #1</td><td>对象</td><td>42m</td><td>2.4 KB</td></tr>
+                  <tr><td>历史访客记录</td><td>集合</td><td>永久（风险）</td><td><span class="tag tag-danger">大对象预警</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h3>慢查询日志（SlowLog）</h3></div>
+              <table>
+                <thead><tr><th>时间</th><th>耗时</th><th>风险类型</th></tr></thead>
+                <tbody>
+                  <tr><td>16:28:11</td><td><span class="tag tag-danger">24.6 ms</span></td><td>大集合一次性读取</td></tr>
+                  <tr><td>16:12:04</td><td><span class="tag tag-warn">11.2 ms</span></td><td>批量写入未分片</td></tr>
+                  <tr><td>15:50:49</td><td><span class="tag tag-ok">2.1 ms</span></td><td>正常波动</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 故障演练台 -->
+        <div class="admin-page" id="admin-lab">
+          <div class="admin-header">
+            <div>
+              <h2>故障演练实验室</h2>
+              <p>直观对比不同防护策略在穿透、击穿、雪崩与节点故障下的表现</p>
+            </div>
+            <span class="tag tag-warn" id="lab-env-tag">当前允许演练（dev）</span>
+          </div>
+
+          <div id="lab-locked" class="panel" style="display:none; background:#fef2f2; border-color:#fecaca; color:#b91c1c;">
+            <strong>🔒 生产环境已强制禁用故障演练台</strong><br />
+            当前处于 <code>prod</code> 预览模式，所有策略切换、故障注入、缓存清理操作均已锁定。请切回 <code>dev</code> 或 <code>test</code> 环境体验。
+          </div>
+
+          <div id="lab-content">
+            <div class="panel">
+              <div class="panel-head"><h3>1. 缓存击穿防护策略切换</h3></div>
+              <div class="strategy-cards">
+                <div class="strategy-card" onclick="pickStrategy(this, '无防护裸查')">
+                  <h4>无防护裸查（反例）</h4>
+                  <p>缓存失效瞬间，全部并发请求直接打到数据库，观察瞬时飙升。</p>
+                </div>
+                <div class="strategy-card" onclick="pickStrategy(this, '互斥锁重建')">
+                  <h4>互斥锁重建</h4>
+                  <p>仅允许一个线程回源重建，其他请求短暂等待重试，保障强一致。</p>
+                </div>
+                <div class="strategy-card active" onclick="pickStrategy(this, '逻辑过期异步重建')">
+                  <h4>逻辑过期异步重建</h4>
+                  <p>热点数据永不过期，后台线程异步刷新，保障极致可用与低延迟。</p>
+                </div>
+              </div>
+              <div class="inline-row" style="flex-wrap:wrap;">
+                <button class="btn btn-admin" onclick="runLabAction('模拟 500 并发恶意穿透请求（无效活动ID）')">模拟穿透攻击</button>
+                <button class="btn btn-admin" onclick="runLabAction('模拟爆款券到期瞬间击穿')">模拟热点击穿</button>
+                <button class="btn btn-danger" onclick="runLabAction('模拟缓存服务不可用 → 触发降级兜底')">模拟缓存宕机降级</button>
+                <button class="btn btn-outline" onclick="clearLabLog()">清空日志</button>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h3>2. 演练观察日志</h3></div>
+              <div class="lab-log" id="lab-log">
+                [系统] 当前缓存击穿防护策略：逻辑过期异步重建<br />
+                [提示] 点击上方按钮模拟不同生产异常场景，后端完成后此处将接入真实指标变化。
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- 新建活动弹窗 -->
+  <div class="modal-mask" id="modal-new-campaign">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>新建优惠券活动</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('modal-new-campaign')">关闭</button>
+      </div>
+      <div class="form-group"><label>活动名称</label><input class="form-input" placeholder="例如：夏日茶饮 50元代金券" /></div>
+      <div class="form-group"><label>券类型</label><select class="form-select"><option>限时秒杀券</option><option>普通满减券</option></select></div>
+      <div class="inline-row">
+        <div class="form-group" style="flex:1;"><label>发行库存</label><input class="form-input" type="number" value="100" /></div>
+        <div class="form-group" style="flex:1;"><label>售价 (元)</label><input class="form-input" type="number" value="19.9" /></div>
+      </div>
+      <div class="inline-row" style="justify-content:flex-end; margin-top:6px;">
+        <button class="btn btn-outline" onclick="closeModal('modal-new-campaign')">取消</button>
+        <button class="btn btn-admin" onclick="closeModal('modal-new-campaign'); toast('已保存为草稿（演示）');">保存草稿</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 原型说明弹窗 -->
+  <div class="modal-mask" id="modal-proto-note">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>原型使用说明</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('modal-proto-note')">知道了</button>
+      </div>
+      <p style="font-size:13px; color:#475569; line-height:1.7;">
+        1. 本文件是<strong>纯产品视角的可交互原型</strong>，用于确认业务流程、页面信息与交互状态。<br />
+        2. 严格遵守协作规范：<strong>不包含任何数据库表结构、SQL 或后端接口契约</strong>，方便你从零独立设计。<br />
+        3. 后续每当你完成一个后端切片，我会基于这个原型将其落地为正式的 React 页面并完成真实联调。<br />
+        4. 管理端左下角可切换 <code>dev / test / prod</code> 环境，查看三种部署拓扑与生产演练锁定效果。
+      </p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ===== State =====
+    const appState = {
+      stock: 18,
+      bought: false,
+      seckillMode: 'normal',
+      signedToday: false,
+      streak: 4,
+      strategy: '逻辑过期异步重建',
+      orders: [
+        { id: 'ORD-20261222-001', title: '星选咖啡 100元代金券', price: '19.9', status: 'UNPAID', time: '剩余 14:32 支付' },
+        { id: 'ORD-20261221-089', title: '云味小馆 双人立减券', price: '0.0', status: 'PAID', time: '已完成支付' },
+        { id: 'ORD-20261220-041', title: '乐动健身 周卡体验券', price: '9.9', status: 'TIMEOUT', time: '超时已关闭，名额已释放' }
+      ],
+      orderFilter: 'ALL'
+    };
+
+    const appTitles = {
+      login: '账号登录',
+      home: 'FlashPass · 附近好券',
+      shop: '门店详情',
+      seckill: '限时秒杀',
+      orders: '我的订单',
+      profile: '个人与签到'
+    };
+
+    function switchMode(mode) {
+      document.querySelectorAll('.mode-view').forEach(el => el.classList.remove('active'));
+      document.getElementById('mode-' + mode).classList.add('active');
+      document.getElementById('switch-app').classList.toggle('active', mode === 'app');
+      document.getElementById('switch-admin').classList.toggle('active', mode === 'admin');
+    }
+
+    function goApp(page) {
+      document.querySelectorAll('.app-page').forEach(el => el.classList.remove('active'));
+      document.getElementById('app-' + page).classList.add('active');
+      document.getElementById('app-title').textContent = appTitles[page] || 'FlashPass';
+      document.getElementById('app-back-btn').style.visibility = (page === 'shop' || page === 'login') ? 'visible' : 'hidden';
+      document.getElementById('app-tabbar').style.display = (page === 'login') ? 'none' : 'grid';
+
+      document.querySelectorAll('[data-app-nav]').forEach(btn => btn.classList.toggle('active', btn.dataset.appNav === page));
+      document.querySelectorAll('#app-tabbar button').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === page));
+      if (page === 'orders') renderOrders();
+    }
+
+    function goAdmin(page) {
+      document.querySelectorAll('.admin-page').forEach(el => el.classList.remove('active'));
+      document.getElementById('admin-' + page).classList.add('active');
+      document.querySelectorAll('[data-admin-nav]').forEach(btn => btn.classList.toggle('active', btn.dataset.adminNav === page));
+    }
+
+    function sendVerifyCode() {
+      const btn = document.getElementById('send-code-btn');
+      let sec = 60;
+      btn.disabled = true;
+      toast('演示验证码：123456（已模拟发送）');
+      const timer = setInterval(() => {
+        btn.textContent = sec + 's 后重发';
+        sec--;
+        if (sec < 0) {
+          clearInterval(timer);
+          btn.disabled = false;
+          btn.textContent = '获取验证码';
+        }
+      }, 1000);
+    }
+
+    function doMockLogin() {
+      document.getElementById('kicked-banner').style.display = 'none';
+      toast('登录成功，欢迎回来');
+      goApp('home');
+    }
+
+    function simulateKicked() {
+      document.getElementById('kicked-banner').style.display = 'block';
+      toast('已模拟强制下线场景');
+    }
+
+    function setSeckillMode(mode, btn) {
+      appState.seckillMode = mode;
+      btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const mainBtn = document.getElementById('btn-seckill');
+      const lbl = document.getElementById('seckill-state-label');
+      if (mode === 'soldout') {
+        mainBtn.textContent = '已抢光';
+        mainBtn.disabled = true;
+        lbl.textContent = '状态：已售罄';
+      } else if (mode === 'limit') {
+        mainBtn.textContent = '立即抢购 ¥19.9';
+        mainBtn.disabled = false;
+        lbl.textContent = '状态：当前并发高';
+      } else {
+        mainBtn.textContent = appState.bought ? '您已抢购成功（一人限购1张）' : '立即抢购 ¥19.9';
+        mainBtn.disabled = appState.bought;
+        lbl.textContent = '状态：抢购进行中';
+      }
+    }
+
+    function doSeckill() {
+      if (appState.seckillMode === 'limit') {
+        toast('当前抢购人数过多，请稍后再试（触发限流）');
+        return;
+      }
+      if (appState.bought) {
+        toast('每人限购 1 张，请勿重复抢购');
+        return;
+      }
+      if (appState.stock <= 0) {
+        toast('库存不足，已抢完');
+        return;
+      }
+      appState.stock--;
+      appState.bought = true;
+      updateStockUI();
+      appState.orders.unshift({
+        id: 'ORD-20261222-' + Math.floor(100 + Math.random() * 899),
+        title: '星选咖啡 100元代金券',
+        price: '19.9',
+        status: 'UNPAID',
+        time: '剩余 14:59 支付'
+      });
+      toast('抢购成功！正在进入订单页完成支付');
+      setTimeout(() => goApp('orders'), 700);
+    }
+
+    function resetSeckillDemo() {
+      appState.stock = 18;
+      appState.bought = false;
+      appState.seckillMode = 'normal';
+      updateStockUI();
+      const btn = document.getElementById('btn-seckill');
+      btn.disabled = false;
+      btn.textContent = '立即抢购 ¥19.9';
+      toast('演示库存与限购状态已重置');
+    }
+
+    function updateStockUI() {
+      document.getElementById('seckill-stock').textContent = appState.stock;
+      document.getElementById('home-stock').textContent = appState.stock;
+      document.getElementById('adm-stock-1').textContent = appState.stock;
+      document.getElementById('stock-progress').style.width = appState.stock + '%';
+      if (appState.bought) {
+        const btn = document.getElementById('btn-seckill');
+        btn.textContent = '您已抢购成功（一人限购1张）';
+        btn.disabled = true;
+      }
+    }
+
+    function filterOrders(status, btn) {
+      appState.orderFilter = status;
+      btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderOrders();
+    }
+
+    function renderOrders() {
+      const box = document.getElementById('order-list');
+      const map = {
+        UNPAID: ['待支付', 'tag-warn'],
+        PAID: ['已支付', 'tag-ok'],
+        CANCELLED: ['已取消', 'tag-gray'],
+        TIMEOUT: ['已超时关闭', 'tag-danger']
+      };
+      const items = appState.orders.filter(o => appState.orderFilter === 'ALL' || o.status === appState.orderFilter);
+      if (!items.length) {
+        box.innerHTML = '<div class="m-card" style="text-align:center; color:#94a3b8; padding:28px;">暂无该状态订单</div>';
+        return;
+      }
+      box.innerHTML = items.map(o => {
+        const [label, cls] = map[o.status];
+        return `
+          <div class="m-card">
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+              <span style="font-size:11px; color:#64748b;">${o.id}</span>
+              <span class="tag ${cls}">${label}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <h4 style="font-size:14px;">${o.title}</h4>
+                <p style="font-size:11px; color:#64748b; margin-top:3px;">${o.time}</p>
+              </div>
+              <strong style="color:#ff5a36; font-size:16px;">¥${o.price}</strong>
+            </div>
+            ${o.status === 'UNPAID' ? `
+              <div class="inline-row" style="justify-content:flex-end; margin-top:10px; padding-top:8px; border-top:1px solid #f1f5f9;">
+                <button class="btn btn-outline btn-sm" onclick="cancelOrder('${o.id}')">取消订单</button>
+                <button class="btn btn-app btn-sm" onclick="payOrder('${o.id}')">模拟支付</button>
+              </div>` : ''}
+          </div>`;
+      }).join('');
+    }
+
+    function payOrder(id) {
+      const o = appState.orders.find(x => x.id === id);
+      if (o) { o.status = 'PAID'; o.time = '刚刚完成模拟支付'; renderOrders(); toast('支付成功'); }
+    }
+
+    function cancelOrder(id) {
+      const o = appState.orders.find(x => x.id === id);
+      if (o) {
+        o.status = 'CANCELLED';
+        o.time = '已主动取消，库存与资格已释放';
+        appState.stock++;
+        appState.bought = false;
+        updateStockUI();
+        renderOrders();
+        toast('订单已取消，库存已演示回补');
+      }
+    }
+
+    function initCalendar() {
+      const grid = document.getElementById('cal-grid');
+      const signed = new Set([1, 2, 5, 18, 19, 20, 21]);
+      let html = '';
+      for (let d = 1; d <= 28; d++) {
+        const isToday = d === 22;
+        const isSigned = signed.has(d) || (isToday && appState.signedToday);
+        html += `<div class="cal-day ${isSigned ? 'signed' : ''} ${isToday ? 'today' : ''}">${d}</div>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function doSignIn() {
+      if (appState.signedToday) { toast('今日已签到'); return; }
+      appState.signedToday = true;
+      appState.streak++;
+      document.getElementById('streak-days').textContent = appState.streak;
+      document.getElementById('sign-btn').textContent = '已签到';
+      document.getElementById('sign-btn').disabled = true;
+      initCalendar();
+      toast('签到成功！连续签到 +1');
+    }
+
+    function retryMsg(btn) {
+      btn.closest('tr').remove();
+      const cnt = document.getElementById('pending-count');
+      cnt.textContent = Math.max(0, Number(cnt.textContent) - 1);
+      toast('已重新投递消息并模拟确认成功');
+    }
+
+    function switchEnv(env) {
+      const topoTitle = document.getElementById('topo-title');
+      const topoBox = document.getElementById('topo-box');
+      const dashBadge = document.getElementById('dash-env-badge');
+      const labLocked = document.getElementById('lab-locked');
+      const labContent = document.getElementById('lab-content');
+      const labTag = document.getElementById('lab-env-tag');
+
+      if (env === 'dev') {
+        topoTitle.textContent = 'dev 单机模式（Standalone）';
+        topoBox.innerHTML = `<div class="node-box master"><strong>Redis 单机节点</strong><span>主读写 · 本地开发</span></div>`;
+        dashBadge.className = 'tag tag-ok';
+        dashBadge.textContent = '当前环境：dev（演练模式已启用）';
+        labLocked.style.display = 'none';
+        labContent.style.display = 'block';
+        labTag.className = 'tag tag-warn';
+        labTag.textContent = '当前允许演练（dev）';
+      } else if (env === 'test') {
+        topoTitle.textContent = 'test 高可用哨兵模式（1主2从 + 3哨兵）';
+        topoBox.innerHTML = `
+          <div class="node-box master"><strong>Master</strong><span>主节点 · 读写</span></div>
+          <div class="node-box replica"><strong>Replica 1</strong><span>从节点 · 复制</span></div>
+          <div class="node-box replica"><strong>Replica 2</strong><span>从节点 · 复制</span></div>
+          <div class="node-box sentinel"><strong>Sentinel × 3</strong><span>仲裁与自动切主</span></div>`;
+        dashBadge.className = 'tag tag-warn';
+        dashBadge.textContent = '当前环境：test（压测/演练已启用）';
+        labLocked.style.display = 'none';
+        labContent.style.display = 'block';
+        labTag.className = 'tag tag-warn';
+        labTag.textContent = '当前允许演练（test）';
+      } else {
+        topoTitle.textContent = 'prod 分片集群模式（3主3从 Cluster）';
+        topoBox.innerHTML = `
+          <div class="node-box master"><strong>分片 1 主/从</strong><span>槽位 0–5460</span></div>
+          <div class="node-box master"><strong>分片 2 主/从</strong><span>槽位 5461–10922</span></div>
+          <div class="node-box master"><strong>分片 3 主/从</strong><span>槽位 10923–16383</span></div>`;
+        dashBadge.className = 'tag tag-danger';
+        dashBadge.textContent = '当前环境：prod（生产只读保护）';
+        labLocked.style.display = 'block';
+        labContent.style.display = 'none';
+        labTag.className = 'tag tag-danger';
+        labTag.textContent = '已锁定（prod 禁止演练）';
+      }
+      toast('已切换预览环境：' + env);
+    }
+
+    function pickStrategy(el, name) {
+      document.querySelectorAll('.strategy-card').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      appState.strategy = name;
+      appendLabLog(`[策略切换] 当前击穿防护策略已切换为：${name}`);
+    }
+
+    function runLabAction(msg) {
+      appendLabLog(`[演练触发] ${msg}（当前策略：${appState.strategy}）`);
+      toast('演练事件已记录（原型模拟）');
+    }
+
+    function appendLabLog(text) {
+      const box = document.getElementById('lab-log');
+      const time = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+      box.innerHTML += `<br />[${time}] ${text}`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function clearLabLog() {
+      document.getElementById('lab-log').innerHTML = `[系统] 日志已清空。当前策略：${appState.strategy}`;
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('show'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+    let toastTimer;
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // Init
+    initCalendar();
+    renderOrders();
+    switchEnv('dev');
+  </script>
+</body>
+</html>
