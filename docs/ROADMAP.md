@@ -22,7 +22,7 @@
 | 0.2 | 搭建 `dev` 环境：Docker 启动 MySQL 8.0 与单机 Redis 7.x，确认工具可连 | `[你]` | ★ | Navicat/DBeaver 与 Redis 客户端/CLI 可正常连接 |
 | 0.3 | 初始化 `flashpass-backend` Maven 工程、配置 `application-dev.yml`（数据源、Redis、日志、Swagger/Knife4j） | `[你]` | ★★ | 应用成功启动，健康检查或测试连接正常 |
 | 0.4 | 编写后端前期基础骨架代码（统一响应、异常体系、全局异常处理、TraceId 日志、基础工具类） | `[AI]` | ★ | 可直接供后续业务模块复用 |
-| 0.5 | 初始化 `flashpass-web` React 工程底座与双布局框架（`/app` + `/admin`） | `[AI]` | ★ | 前端可启动并预览双端空壳路由 |
+| 0.5 | 初始化 `flashpass-web` React 工程底座与双布局框架（`/app` + `/admin`） | `[你]` | ★ | 前端可启动并预览双端空壳路由 |
 | 0.6 | 独立完成第一版数据库表结构设计与 Flyway 初始化迁移脚本 | `[你]` | ★★ | 表关系清晰，核心唯一性约束与索引思考完整（如需可找 AI Review） |
 | 0.7 | 制定 Redis 工程规范（命名空间、序列化策略、TTL 原则、工具类封装思路） | `[你]` | ★★ | 杜绝魔法字符串与默认 JDK 序列化 |
 

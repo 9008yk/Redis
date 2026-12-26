@@ -1,0 +1,16 @@
+/* 第 2 步安装 tailwindcss 与 @tailwindcss/vite 后，在此处顶部添加: @import "tailwindcss"; */
+@import "tailwindcss";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
