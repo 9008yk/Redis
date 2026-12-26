@@ -11,7 +11,7 @@
 - **目录约定**：
   - `flashpass-backend/`：Spring Boot 3.4.x + Java 21 + Maven + MyBatis-Plus + Flyway + Lettuce + Redisson + Caffeine + Knife4j
   - `flashpass-web/`：React + TypeScript + Vite + React Router + Ant Design + Tailwind CSS + TanStack Query/Axios + ECharts
-  - `docs/`：产品原型、路线图、协作规范（由用户自主决定是否存放个人设计稿）
+  - `docs/`：产品原型、路线图（以及由用户自主决定是否存放的个人设计稿、压测/复盘笔记）
   - `docker/`：多环境 Docker Compose 与 Redis 配置文件（**由用户亲自搭建维护**）
 - **Java 根包名**：`com.flashpass`
 - **基础中间件版本**：MySQL 8.0、Redis 7.2 / 7.4
@@ -60,8 +60,11 @@
 
 ## 4. 增量协作循环（每个切片固定 4 步）
 
-1. **确认目标切片**：从 [docs/ROADMAP.md](./ROADMAP.md) 选定当前任务。
-2. **设计 / 提示**：
+> **推进与建表策略**：先实现相对独立的模块，再实现互有依赖的模块；**数据库建表不要求在 M0 一次性完成全库**，而是随每个模块/切片开始前通过 Flyway（`V1`、`V2`…）增量演进。
+
+1. **确认目标切片**：从 [docs/ROADMAP.md](./docs/ROADMAP.md) 选定当前任务。
+2. **设计与建表 / 提示**：
+   - 若该切片需要新表/改表：用户先完成本模块增量建表与 Flyway 脚本（可交由 AI Review）。
    - 若为**中等**：用户独立完成设计与编码。
    - 若为**困难**：AI 先输出「思路与生产陷阱提醒」，不直接贴代码。
 3. **用户完成并自测**：用户提交接口/设计说明（或告知已完成接口及地址格式）。
@@ -84,8 +87,8 @@
 - [x] 产品交互原型（`docs/prototype/index.html`）
 - [x] AI 协作规范文档（`AGENTS.md`）
 - [x] 学习与开发完成路线图（`docs/ROADMAP.md`）
-- [ ] **阶段 M0**：用户完成本地 `dev` 环境搭建与后端项目初始化配置
-- [ ] **阶段 M1**：基础骨架代码 + 认证会话与安全风控
+- [ ] **阶段 M0**：`dev` 环境搭建与工程初始化（`0.1–0.5` 已完成并验证，`0.7` Redis 规范已定稿见 `docs/redis-convention.md`；`0.6` 改为随模块推进增量建表，下一步先做 **M1 认证**）
+- [ ] **阶段 M1**：认证会话与权限闭环
 - [ ] **阶段 M2**：门店 / 活动 / 券中心 + 多级缓存与三大缓存问题
 - [ ] **阶段 M3**：限时秒杀核心 + 分布式锁 + Stream 可靠异步下单
 - [ ] **阶段 M4**：订单状态机 + 延迟关单回补 + 限流与幂等风控
